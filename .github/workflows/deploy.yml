@@ -1,23 +1,16 @@
 name: deploy
+# GitHub Pages serves index.html from the main branch root.
+# This workflow checks the site and the tool before that happens.
 on:
-  push:
-    branches: [main]
-    paths: ["index.html", ".github/workflows/deploy.yml"]
+  push: { branches: [main] }
+  pull_request:
   workflow_dispatch:
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-concurrency: { group: pages, cancel-in-progress: true }
 jobs:
-  deploy:
+  check:
     runs-on: ubuntu-latest
-    environment: { name: github-pages, url: "${{ steps.d.outputs.page_url }}" }
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
-      - run: mkdir -p _site && cp index.html _site/
-      - uses: actions/upload-pages-artifact@v3
-        with: { path: _site }
-      - id: d
-        uses: actions/deploy-pages@v4
+      - name: Case study page is present
+        run: test -s index.html && grep -q "<title>Safe Counts" index.html
+      - name: Reference tool builds and passes tests
+        run: cargo test --release --manifest-path reference/Cargo.toml
