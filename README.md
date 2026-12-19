@@ -2,6 +2,8 @@
 
 **A report tool that cannot print a count from 1 to 4, and is built to prove it.**
 
+[Case study](https://freddricklogan.github.io/rattle-safe-counts/) · [![reference-tests](https://github.com/Freddricklogan/rattle-safe-counts/actions/workflows/reference.yml/badge.svg)](https://github.com/Freddricklogan/rattle-safe-counts/actions/workflows/reference.yml)
+
 Education and HR teams share summary tables every week: students per program,
 staff per team, completions per badge. Small counts are the risk. A "2" in the
 wrong row can identify a person, so privacy rules such as FERPA guidance
