@@ -1,0 +1,8 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+# Building this target also checks every proof. It fails if any contract in
+# src/publish.rt could be broken by any input.
+rattle_binary(
+    name = "safe_counts",
+    deps = ["@rattle//library/std"],
+)

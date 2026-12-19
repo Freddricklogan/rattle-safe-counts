@@ -1,0 +1,9 @@
+name: reference-tests
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --release --manifest-path reference/Cargo.toml
+      - run: cargo run --release -q --manifest-path reference/Cargo.toml -- college < data/synthetic_students.csv

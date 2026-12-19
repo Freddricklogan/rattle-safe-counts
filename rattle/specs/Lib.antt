@@ -1,0 +1,8 @@
+-- What a report may show for a count: nothing from 1 to 4.
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use
+    Bool, List, None, Option, Some, [], cond, false, ltb, true, ℕ, ◌&&◌, ◌++◌, ◌<◌, ◌≡◌, ◌≤◌, ◌⊎◌
+from std.List use map
+
+abbrev pub publish : ℕ → Option ℕ
+publish count = cond (ltb 0 count && ltb count 5) None (Some count)

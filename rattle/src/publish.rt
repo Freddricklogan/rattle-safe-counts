@@ -1,0 +1,38 @@
+//! The verified core: deciding what a report may show.
+//!
+//! A count from 1 to 4 can point to an identifiable person, so it is never
+//! printed. It becomes "<5". Zero and counts of 5 or more are printed exactly.
+//! The contracts below are proved by the Rattle compiler at build time:
+//! if any of them could fail for any input, the program does not build.
+
+ghost { from std.List use map };
+
+/// Smallest count that may be shown.
+pub const THRESHOLD: u64 = 5;
+
+/// Decide one cell. `None` means "print <5".
+#[total]
+pub fn publish(count: u64) -> Option<u64>
+    ensures matches_spec { result ≡ specs.publish count }
+    ensures never_small { (v : ℕ) → result ≡ Some v → (v ≡ 0) ⊎ (5 ≤ v) }
+    ensures exact { (v : ℕ) → result ≡ Some v → v ≡ count }
+    ensures hides_only_small { result ≡ None → (1 ≤ count) × (count < 5) }
+{
+    if count > 0 && count < THRESHOLD {
+        None
+    } else {
+        Some(count)
+    }
+}
+
+/// Decide every cell of a table, in order.
+#[total]
+pub fn publish_all(counts: &[u64]) -> Vec<Option<u64>>
+    ensures { result ≡ map specs.publish counts.now }
+{
+    let mut cells = Vec::new();
+    for &c in counts {
+        cells.push(publish(c));
+    }
+    cells
+}

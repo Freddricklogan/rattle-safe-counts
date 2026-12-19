@@ -1,0 +1,10 @@
+[package]
+name = "safe-counts-reference"
+version = "0.1.0"
+edition = "2021"
+description = "Plain Rust twin of the verified Rattle tool, for running and testing today."
+license = "Apache-2.0"
+
+[[bin]]
+name = "safe-counts"
+path = "src/main.rs"

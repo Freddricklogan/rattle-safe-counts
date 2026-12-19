@@ -1,0 +1,14 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.safe_counts.crate.given use publish-publish_all-given
+from Rattle.safe_counts.specs use publish
+from RattleGenerated.Prelude use List, Option, ℕ, ◌++◌, ◌≡◌
+from std.List use map
+
+-- Cells already decided, followed by the rest still to decide,
+-- always equal the whole table decided at once.
+abbrev pub publish-publish_all {𝓁} : publish-publish_all-given {𝓁, _}
+publish-publish_all = record {
+  loop-c = λ now. now.cells ++ map publish now.c-iterator ≡ map publish now.counts.now;
+}
