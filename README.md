@@ -59,7 +59,8 @@ rattle/      verified version: src/publish.rt (contracts), specs/, proofs/, src/
 reference/   plain Rust twin with tests
 data/        synthetic CSV
 scripts/     one-run cloud build that checks the proofs
-site/        one-page case study
+site/        one-page case study (deployed by .github/workflows/deploy.yml)
+docs/        CASE_STUDY.md
 ```
 
 ## License
