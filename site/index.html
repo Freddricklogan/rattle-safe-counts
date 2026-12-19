@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Safe Counts · A report tool built to prove it never exposes a small group</title>
+<meta name="description" content="Case study: a privacy-safe report tool whose rule against showing counts from 1 to 4 is written as a contract for Rattle, a verifying compiler.">
+<style>
+:root{--navy:#070d19;--navy2:#16243c;--gold:#c9a15a;--gold2:#debe80;--ivory:#f4f1ea;--mute:#96a2b6;--line:rgba(201,161,90,.22)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--navy);color:var(--ivory);font:19px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--gold2)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 28px}
+header{padding:88px 0 56px;background:radial-gradient(ellipse at 30% 0%,var(--navy2),var(--navy) 70%)}
+.kicker{font:600 13px/1 Inter,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+h1{font:600 clamp(40px,6vw,68px)/1.06 "Playfair Display",Georgia,serif;margin:18px 0 22px}
+h1 em{color:var(--gold);font-style:italic}
+.lede{font-size:22px;color:#d7d9de;max-width:720px}
+h2{font:600 34px/1.2 "Playfair Display",Georgia,serif;margin:0 0 18px}
+section{padding:64px 0;border-top:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px}
+.card{background:var(--navy2);border:1px solid var(--line);border-radius:14px;padding:24px}
+.card b{display:block;color:var(--gold2);font-size:15px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}
+.big{font:600 44px/1 "Playfair Display",Georgia,serif;color:var(--gold)}
+table{width:100%;border-collapse:collapse;font-size:18px}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:600;font-size:14px;letter-spacing:.08em;text-transform:uppercase}
+code{font:15px/1.5 "IBM Plex Mono",ui-monospace,monospace;color:var(--gold2)}
+pre{background:#0b1426;border:1px solid var(--line);border-radius:12px;padding:20px;overflow:auto;font:15px/1.55 "IBM Plex Mono",ui-monospace,monospace;color:#cfd6e3}
+.try{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+input{font:600 26px Inter,sans-serif;width:160px;padding:12px 14px;border-radius:10px;border:1px solid var(--gold);background:#0b1426;color:var(--ivory)}
+.out{font:600 40px/1 "Playfair Display",Georgia,serif;min-width:120px}
+.why{color:var(--mute);font-size:17px}
+.bars{display:grid;gap:12px;margin-top:10px}
+.bar{display:grid;grid-template-columns:220px 1fr 70px;align-items:center;gap:14px;font-size:17px}
+.bar i{display:block;height:22px;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:4px}
+.bar.hid i{background:repeating-linear-gradient(45deg,#3a4560 0 6px,#26304a 6px 12px);width:60px}
+.pill{display:inline-block;padding:4px 12px;border-radius:99px;font-size:14px;font-weight:600}
+.ok{background:rgba(120,190,140,.18);color:#9fdcb0}.wait{background:rgba(201,161,90,.18);color:var(--gold2)}
+footer{padding:40px 0 70px;color:var(--mute);font-size:16px;border-top:1px solid var(--line)}
+@media(max-width:640px){.bar{grid-template-columns:130px 1fr 54px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="kicker">Case study · Privacy engineering</div>
+  <h1>A report built so it <em>can't</em> reveal a small group.</h1>
+  <p class="lede">Safe Counts turns a spreadsheet into a summary table and never prints a count from 1 to 4. The rule is written as a contract that a verifying compiler checks before the program can exist.</p>
+</div></header>
+
+<main class="wrap">
+<section>
+  <h2>The problem</h2>
+  <p>Schools and HR teams share summary tables constantly: students per program, staff per team, completions per badge. The risk sits in the small numbers. A "2" in the wrong row can point to a specific person, so privacy practice under laws like FERPA is to hide small counts and print <code>&lt;5</code>.</p>
+  <p>Usually that rule is one line of code, a code review and a hope that nobody changes it later. Tests check the inputs someone thought of. Nothing checks the rest.</p>
+</section>
+
+<section>
+  <h2>The approach</h2>
+  <div class="grid">
+    <div class="card"><b>1 · State the rule</b>The privacy rule is written as four contracts on the function that decides each cell.</div>
+    <div class="card"><b>2 · Prove it</b><a href="https://github.com/anthropics/rattle">Rattle</a>, a research language from Anthropic, turns each contract into a proof obligation and refuses to build the program until every one is proved for all inputs.</div>
+    <div class="card"><b>3 · Keep a twin</b>A plain Rust version with the same rule runs today and is tested on every count from 0 to 10,000, the 64-bit limits and a million random counts.</div>
+  </div>
+</section>
+
+<section>
+  <h2>The guarantee, in plain English</h2>
+  <table>
+    <tr><th>Contract</th><th>What it promises</th></tr>
+    <tr><td><code>never_small</code></td><td>Any number shown is 0 or at least 5.</td></tr>
+    <tr><td><code>exact</code></td><td>Any number shown is the true count, unchanged.</td></tr>
+    <tr><td><code>hides_only_small</code></td><td>A cell is hidden only when its count is 1 to 4, so nothing safe is lost.</td></tr>
+    <tr><td><code>publish_all</code></td><td>Every cell of the table goes through that rule, in order.</td></tr>
+  </table>
+<pre>#[total]
+pub fn publish(count: u64) -> Option&lt;u64&gt;
+    ensures never_small { (v : ℕ) → result ≡ Some v → (v ≡ 0) ⊎ (5 ≤ v) }
+    ensures exact { (v : ℕ) → result ≡ Some v → v ≡ count }
+{
+    if count > 0 &amp;&amp; count &lt; THRESHOLD { None } else { Some(count) }
+}</pre>
+</section>
+
+<section>
+  <h2>Try the rule</h2>
+  <div class="try">
+    <input id="n" type="number" min="0" value="3" aria-label="Count">
+    <span style="font-size:28px;color:var(--mute)">→</span>
+    <span class="out" id="o"></span>
+  </div>
+  <p class="why" id="w"></p>
+</section>
+
+<section>
+  <h2>Sample output</h2>
+  <p class="why">561 invented student records, grouped by college. No real people.</p>
+  <div class="bars" id="bars"></div>
+</section>
+
+<section>
+  <h2>Status</h2>
+  <table>
+    <tr><td>Rust twin: runs and passes its tests</td><td><span class="pill ok">Done</span></td></tr>
+    <tr><td>Rattle version with contracts</td><td><span class="pill ok">Written</span></td></tr>
+    <tr><td>Proofs checked by the Rattle compiler</td><td><span class="pill wait">Pending</span></td></tr>
+  </table>
+  <p class="why">Rattle's compiler is built from source and needs a large machine for several hours (its docs cite 4 to 6 hours on 12 cores and 32 GB). The repository includes a one-run script for that build. Until it runs, treat the contracts as written, not yet proved. Rattle is a research preview: unmaintained, not security audited and not for production, so this is a demonstration of the method rather than a compliance tool.</p>
+</section>
+</main>
+
+<footer><div class="wrap">Fred Logan, PhD · <a href="https://fredlogan.phd">fredlogan.phd</a> · Built with Rattle (Apache 2.0, Anthropic) and Rust.</div></footer>
+
+<script>
+const n=document.getElementById('n'),o=document.getElementById('o'),w=document.getElementById('w');
+function show(){const c=Math.max(0,Math.floor(Number(n.value)||0));
+ if(c>0&&c<5){o.textContent='<5';o.style.color='var(--gold)';w.textContent='Hidden: a group this small could identify someone.'}
+ else{o.textContent=c.toLocaleString();o.style.color='var(--ivory)';w.textContent=c===0?'Shown: zero reveals no one.':'Shown exactly: the group is large enough.'}}
+n.addEventListener('input',show);show();
+const rows=[["Tech Futures",312],["Design Futures",148],["Professional Futures",97],["Interdisciplinary Core",null],["Undeclared",null]];
+const max=312,b=document.getElementById('bars');
+for(const [k,v] of rows){const hid=v===null;const d=document.createElement('div');d.className='bar'+(hid?' hid':'');
+ d.innerHTML=`<span>${k}</span><span><i style="${hid?'':'width:'+(v/max*100)+'%'}"></i></span><span>${hid?'&lt;5':v}</span>`;b.appendChild(d)}
+</script>
+</body>
+</html>
